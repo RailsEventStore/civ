@@ -12,7 +12,7 @@ module Stats
       return if player_ids.empty?
       case event
       when Game::NewTurnStarted
-        increment_players_turn_counters(player_ids, game_id)
+        increment_players_turn_counters(player_ids, game_id, turns_started(current_turn.turn))
       when Game::PlayerDisconnected
         maybe_increment_last_player_counter(player_ids, game_id, current_turn.turn)
       end
@@ -25,12 +25,16 @@ module Stats
 
     private
 
-    def increment_players_turn_counters(player_ids, game_id)
+    def turns_started(turn_number)
+      turn_number == 1 ? 2 : 1
+    end
+
+    def increment_players_turn_counters(player_ids, game_id, turns)
       player_ids.each do |player_id|
         ReadModel::PlayerStat
           .find_or_initialize_by(player_id: player_id, game_id: "all")
           .tap do |stat_read_model|
-            stat_read_model.turns_taken += 1
+            stat_read_model.turns_taken += turns
             stat_read_model.save!
           end
       end
@@ -39,7 +43,7 @@ module Stats
         ReadModel::PlayerStat
           .find_or_initialize_by(player_id: player_id, game_id: game_id)
           .tap do |stat_read_model|
-            stat_read_model.turns_taken += 1
+            stat_read_model.turns_taken += turns
             stat_read_model.save!
           end
       end

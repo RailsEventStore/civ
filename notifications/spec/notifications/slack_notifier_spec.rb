@@ -95,6 +95,35 @@ module Notifications
       expect(stub).to have_been_requested
     end
 
+    specify("ping the player who did not end the turn before the first turn") do
+      player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
+      game_read_model
+
+      stub = stub_request(:post, "https://slack.com/api/chat.postMessage")
+        .with(
+          body: {
+            "channel" => "#arkency58",
+            "text" => "Turn <@slack_user>"
+          },
+          headers: {
+            "Authorization" => "Bearer xoxb-302139800755-nR1O848GLyVS5ZfNNMpBLm0b",
+            "Accept" => "application/json; charset=utf-8",
+            "Accept-Encoding" => "gzip;q=1.0,deflate;q=0.6,identity;q=0.3",
+            "Content-Type" => "application/json"
+          }
+        )
+        .to_return(status: 200, body: {ok: true}.to_json, headers: {})
+
+      given(
+        Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
+        Game::PlayerEndedTurn.new(data: {slot: 2, game_id: game_id}),
+        Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id})
+      )
+      expect(stub).to have_been_requested
+    end
+
     specify("ping multiple remaining players") do
       player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
       player_2 = Player.create!(

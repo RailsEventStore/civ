@@ -139,6 +139,21 @@ module Game
       expect(current_turn.unfinished_player_ids).to eq([player_1])
     end
 
+    specify("registered players are unfinished before the first turn") do
+      given(
+        GameHosted.new(data: {turn_timer: 24.hours.to_i}),
+        PlayerRegistered.new(data: {slot_id: 1, player_id: player_1}),
+        PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
+        PlayerRegistered.new(data: {slot_id: 3, player_id: player_3}),
+        PlayerEndedTurn.new(data: {slot: 3}),
+        PlayerEndedTurn.new(data: {slot: 2})
+      )
+      current_turn = CurrentTurn.new(event_store).call(game_id)
+
+      expect(current_turn.turn).to eq(0)
+      expect(current_turn.unfinished_player_ids).to eq([player_1])
+    end
+
     specify do
       given(
         GameHosted.new(data: {turn_timer: 24.hours.to_i}),

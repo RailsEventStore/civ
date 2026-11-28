@@ -54,7 +54,9 @@ module Game
     end
 
     def handle_player_registered(state, event)
-      state[:registered_slots][event.data.fetch(:slot_id)] = event.data.fetch(:player_id)
+      player_id = event.data.fetch(:player_id)
+      state[:registered_slots][event.data.fetch(:slot_id)] = player_id
+      state[:unfinished_player_ids] |= [player_id]
       state
     end
 
