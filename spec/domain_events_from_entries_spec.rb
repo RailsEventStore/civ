@@ -53,6 +53,18 @@ RSpec.describe "glue entries with domain events" do
     expect(event_store).to(have_published(an_event(Game::TimerReset).with_data(slot: 5, game_id: "dummy")))
   end
 
+  specify("TimerPaused") do
+    PitbossEntry.create(timestamp: 0, value: 4, entry_type: "TimerPaused", game_name: "dummy")
+
+    expect(event_store).to(have_published(an_event(Game::TimerPaused).with_data(slot: 4, game_id: "dummy")))
+  end
+
+  specify("TimerUnpaused") do
+    PitbossEntry.create(timestamp: 0, value: 3, entry_type: "TimerUnpaused", game_name: "dummy")
+
+    expect(event_store).to(have_published(an_event(Game::TimerUnpaused).with_data(slot: 3, game_id: "dummy")))
+  end
+
   specify("CityFounded") do
     PitbossEntry.create(timestamp: 0, value: 0, entry_type: "CityFounded", game_name: "dummy")
 

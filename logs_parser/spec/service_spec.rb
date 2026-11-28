@@ -99,7 +99,25 @@ RSpec.describe LogsParser::Service do
 
   specify "timer reset ignores gift unit events where UnitID is not -1" do
     parser = LogsParser::Service.new("arkency_test", 6)
-    result = parser.call("[494797.896] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
+    result = parser.call("[494797.896] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-8)\n")
+    expect(result).to be_nil
+  end
+
+  specify "timer paused" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2072093.028] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
+    expect_result(result, game_name: "arkency_test", entry_type: "TimerPaused", data: "4", timestamp: "2072093.028")
+  end
+
+  specify "timer unpaused" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2071429.326] Net RECV (3) :NetGiftUnit(Player=3, Minor=-1, UnitID=-11)\n")
+    expect_result(result, game_name: "arkency_test", entry_type: "TimerUnpaused", data: "3", timestamp: "2071429.326")
+  end
+
+  specify "timer pause ignores SEND echo lines" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2072093.028] Net SEND (3, 8): size=32: NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
     expect(result).to be_nil
   end
 

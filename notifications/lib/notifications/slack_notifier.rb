@@ -14,7 +14,11 @@ module Notifications
       when Game::PlayerDisconnected
         maybe_notify_remaining_players(event)
       when Game::TimerReset
-        notify_about_timer_reset(event)
+        notify_about_timer(event, "reset")
+      when Game::TimerPaused
+        notify_about_timer(event, "paused")
+      when Game::TimerUnpaused
+        notify_about_timer(event, "unpaused")
       when Game::CityFounded
         notify_game_event(event, "A new city has been founded in far away land")
       when Game::WarStatusChanged
@@ -56,14 +60,14 @@ module Notifications
       end
     end
 
-    def notify_about_timer_reset(event)
+    def notify_about_timer(event, action)
       game = ReadModel::GameReadModel.find_by(id: event.data[:game_id])
       return unless game && game.slack_token
       player_id = game.registered_slots&.dig(event.data[:slot])
       player = Player.find_by(id: player_id) if player_id
       CustomSlackClient.post_message(
         channel: game.slack_channel,
-        text: game.build_slack_timer_reset_message(event.data, player),
+        text: game.build_slack_timer_message(action, player),
         token: game.slack_token
       )
     end

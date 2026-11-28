@@ -35,6 +35,16 @@ class PitbossEntry < ApplicationRecord
         Game::TimerReset.new(data: { slot: value.to_i, game_id: game_name }),
         stream_name: "Game$#{game_name}"
       )
+    when "TimerPaused"
+      event_store.publish(
+        Game::TimerPaused.new(data: { slot: value.to_i, game_id: game_name }),
+        stream_name: "Game$#{game_name}"
+      )
+    when "TimerUnpaused"
+      event_store.publish(
+        Game::TimerUnpaused.new(data: { slot: value.to_i, game_id: game_name }),
+        stream_name: "Game$#{game_name}"
+      )
     when "CityFounded"
       event_store.publish(
         Game::CityFounded.new(data: { slot: value.to_i, game_id: game_name }),

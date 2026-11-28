@@ -342,5 +342,31 @@ module Notifications
       event_store.publish(timer_reset_event, stream_name: game_id)
       expect(stub).to have_been_requested
     end
+
+    specify("timer paused notification") do
+      player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
+      game_read_model.update!(registered_slots: { 1 => player_1.id })
+      stub = stub_slack_message("The turn timer for game Arkency 135 has been paused by slack_user")
+
+      event_store.publish(Game::TimerPaused.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
+
+      expect(stub).to have_been_requested
+    end
+
+    specify("timer unpaused notification") do
+      player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
+      game_read_model.update!(registered_slots: { 1 => player_1.id })
+      stub = stub_slack_message("The turn timer for game Arkency 135 has been unpaused by slack_user")
+
+      event_store.publish(Game::TimerUnpaused.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
+
+      expect(stub).to have_been_requested
+    end
+
+    def stub_slack_message(text)
+      stub_request(:post, "https://slack.com/api/chat.postMessage")
+        .with(body: {"channel" => game_slack_channel, "text" => text})
+        .to_return(status: 200, body: {ok: true}.to_json, headers: {})
+    end
   end
 end

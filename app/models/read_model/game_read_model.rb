@@ -20,9 +20,9 @@ module ReadModel
 #{ip_address}"
     end
 
-    def build_slack_timer_reset_message(event_data, player = nil)
+    def build_slack_timer_message(action, player = nil)
       player_name = player&.slack_name || "Unknown player"
-      "The turn timer for game #{name} has been reset by #{player_name}"
+      "The turn timer for game #{name} has been #{action} by #{player_name}"
     end
 
     def turn
