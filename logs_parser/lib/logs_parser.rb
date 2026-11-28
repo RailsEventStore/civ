@@ -3,8 +3,8 @@ require "net/http"
 module LogsParser
   class Service
     Result = Struct.new(:game_name, :entry_type, :data, :timestamp)
-    TIMER_COMMAND = /:NetGiftUnit\(Player=(\d+), Minor=-1, UnitID=(-1|-7)\)/
-    TIMER_COMMAND_TYPES = {"-1" => "TimerReset", "-7" => "TimerPauseToggled"}
+    TIMER_COMMAND = /:NetGiftUnit\(Player=(\d+), Minor=-1, UnitID=(-1|-7|-10|-11)\)/
+    TIMER_COMMAND_TYPES = {"-1" => "TimerReset", "-7" => "TimerPauseToggled", "-10" => "TimerAutoPaused", "-11" => "TimerAutoUnpaused"}
 
     def initialize(game_name, players_count)
       @game_name = game_name

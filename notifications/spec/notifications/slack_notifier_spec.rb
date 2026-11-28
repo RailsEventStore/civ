@@ -353,6 +353,27 @@ module Notifications
       expect(stub).to have_been_requested
     end
 
+    specify("timer auto paused notification") do
+      game_read_model
+      stub = stub_slack_message(
+        "The turn timer for game Arkency 135 has been paused automatically because a player disconnected mid-turn. " \
+        "Right-click the turn timer to unpause it."
+      )
+
+      event_store.publish(Game::TimerAutoPaused.new(data: {slot: 4, game_id: game_id}), stream_name: game_id)
+
+      expect(stub).to have_been_requested
+    end
+
+    specify("timer auto unpaused notification") do
+      game_read_model
+      stub = stub_slack_message("The turn timer for game Arkency 135 has been unpaused automatically")
+
+      event_store.publish(Game::TimerAutoUnpaused.new(data: {slot: 3, game_id: game_id}), stream_name: game_id)
+
+      expect(stub).to have_been_requested
+    end
+
     def stub_slack_message(text)
       stub_request(:post, "https://slack.com/api/chat.postMessage")
         .with(body: {"channel" => game_slack_channel, "text" => text})

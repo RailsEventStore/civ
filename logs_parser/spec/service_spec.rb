@@ -115,16 +115,16 @@ RSpec.describe LogsParser::Service do
     expect(result).to be_nil
   end
 
-  specify "ignores gift unit commands sent when another player joins" do
-    parser = LogsParser::Service.new("arkency_test", 6)
-    result = parser.call("[2071429.326] Net RECV (3) :NetGiftUnit(Player=3, Minor=-1, UnitID=-11)\n")
-    expect(result).to be_nil
-  end
-
-  specify "ignores gift unit commands sent when another player leaves" do
+  specify "timer auto paused" do
     parser = LogsParser::Service.new("arkency_test", 6)
     result = parser.call("[2072093.028] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
-    expect(result).to be_nil
+    expect_result(result, game_name: "arkency_test", entry_type: "TimerAutoPaused", data: "4", timestamp: "2072093.028")
+  end
+
+  specify "timer auto unpaused" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2071429.326] Net RECV (3) :NetGiftUnit(Player=3, Minor=-1, UnitID=-11)\n")
+    expect_result(result, game_name: "arkency_test", entry_type: "TimerAutoUnpaused", data: "3", timestamp: "2071429.326")
   end
 
   specify "timer reset ignores gift unit events where Minor is not -1" do

@@ -12,6 +12,8 @@ module Game
   PlayerSlotfhulnessIncreased = Class.new(DomainEvent)
   TimerReset = Class.new(DomainEvent)
   TimerPauseToggled = Class.new(DomainEvent)
+  TimerAutoPaused = Class.new(DomainEvent)
+  TimerAutoUnpaused = Class.new(DomainEvent)
   CityFounded = Class.new(DomainEvent)
   WarStatusChanged = Class.new(DomainEvent)
   CityConquered = Class.new(DomainEvent)

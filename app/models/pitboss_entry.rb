@@ -40,6 +40,16 @@ class PitbossEntry < ApplicationRecord
         Game::TimerPauseToggled.new(data: { slot: value.to_i, game_id: game_name }),
         stream_name: "Game$#{game_name}"
       )
+    when "TimerAutoPaused"
+      event_store.publish(
+        Game::TimerAutoPaused.new(data: { slot: value.to_i, game_id: game_name }),
+        stream_name: "Game$#{game_name}"
+      )
+    when "TimerAutoUnpaused"
+      event_store.publish(
+        Game::TimerAutoUnpaused.new(data: { slot: value.to_i, game_id: game_name }),
+        stream_name: "Game$#{game_name}"
+      )
     when "CityFounded"
       event_store.publish(
         Game::CityFounded.new(data: { slot: value.to_i, game_id: game_name }),

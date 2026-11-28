@@ -17,6 +17,10 @@ module Notifications
         notify_about_timer(event, "reset")
       when Game::TimerPauseToggled
         notify_about_timer(event, "paused or unpaused")
+      when Game::TimerAutoPaused
+        notify_game_event(event, timer_auto_paused_message(event))
+      when Game::TimerAutoUnpaused
+        notify_game_event(event, "The turn timer for game #{game_name(event)} has been unpaused automatically")
       when Game::CityFounded
         notify_game_event(event, "A new city has been founded in far away land")
       when Game::WarStatusChanged
@@ -68,6 +72,15 @@ module Notifications
         text: game.build_slack_timer_message(action, player),
         token: game.slack_token
       )
+    end
+
+    def timer_auto_paused_message(event)
+      "The turn timer for game #{game_name(event)} has been paused automatically because a player disconnected mid-turn. " \
+        "Right-click the turn timer to unpause it."
+    end
+
+    def game_name(event)
+      ReadModel::GameReadModel.find_by(id: event.data[:game_id])&.name
     end
 
     def city_conquered_message(event)
