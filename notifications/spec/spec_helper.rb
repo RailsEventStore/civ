@@ -17,7 +17,7 @@ module InMemoryEventStore
         .tap do |client|
           client.subscribe(
             ->(event) { Notifications::SlackNotifier.new(logger: Rails.logger, event_store: client).call(event) },
-            to:  [Game::NewTurnStarted, Game::PlayerDisconnected, Game::TimerReset, Game::TimerPaused, Game::TimerUnpaused, Game::CityFounded, Game::WarStatusChanged, Game::CityConquered]
+            to:  [Game::NewTurnStarted, Game::PlayerDisconnected, Game::TimerReset, Game::TimerPauseToggled, Game::CityFounded, Game::WarStatusChanged, Game::CityConquered]
           )
           client.subscribe(
             ->(event) { ReadModel::GameReadModelUpdater.new(logger: Rails.logger).call(event) },

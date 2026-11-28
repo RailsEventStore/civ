@@ -15,10 +15,8 @@ module Notifications
         maybe_notify_remaining_players(event)
       when Game::TimerReset
         notify_about_timer(event, "reset")
-      when Game::TimerPaused
-        notify_about_timer(event, "paused")
-      when Game::TimerUnpaused
-        notify_about_timer(event, "unpaused")
+      when Game::TimerPauseToggled
+        notify_about_timer(event, "paused or unpaused")
       when Game::CityFounded
         notify_game_event(event, "A new city has been founded in far away land")
       when Game::WarStatusChanged

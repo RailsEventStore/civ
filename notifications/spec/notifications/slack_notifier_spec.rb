@@ -343,22 +343,12 @@ module Notifications
       expect(stub).to have_been_requested
     end
 
-    specify("timer paused notification") do
+    specify("timer pause toggled notification") do
       player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
       game_read_model.update!(registered_slots: { 1 => player_1.id })
-      stub = stub_slack_message("The turn timer for game Arkency 135 has been paused by slack_user")
+      stub = stub_slack_message("The turn timer for game Arkency 135 has been paused or unpaused by slack_user")
 
-      event_store.publish(Game::TimerPaused.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
-
-      expect(stub).to have_been_requested
-    end
-
-    specify("timer unpaused notification") do
-      player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
-      game_read_model.update!(registered_slots: { 1 => player_1.id })
-      stub = stub_slack_message("The turn timer for game Arkency 135 has been unpaused by slack_user")
-
-      event_store.publish(Game::TimerUnpaused.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
+      event_store.publish(Game::TimerPauseToggled.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
 
       expect(stub).to have_been_requested
     end

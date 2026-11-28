@@ -103,21 +103,27 @@ RSpec.describe LogsParser::Service do
     expect(result).to be_nil
   end
 
-  specify "timer paused" do
+  specify "timer pause toggled" do
     parser = LogsParser::Service.new("arkency_test", 6)
-    result = parser.call("[2072093.028] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
-    expect_result(result, game_name: "arkency_test", entry_type: "TimerPaused", data: "4", timestamp: "2072093.028")
-  end
-
-  specify "timer unpaused" do
-    parser = LogsParser::Service.new("arkency_test", 6)
-    result = parser.call("[2071429.326] Net RECV (3) :NetGiftUnit(Player=3, Minor=-1, UnitID=-11)\n")
-    expect_result(result, game_name: "arkency_test", entry_type: "TimerUnpaused", data: "3", timestamp: "2071429.326")
+    result = parser.call("[2086437.535] Net RECV (1) :NetGiftUnit(Player=1, Minor=-1, UnitID=-7)\n")
+    expect_result(result, game_name: "arkency_test", entry_type: "TimerPauseToggled", data: "1", timestamp: "2086437.535")
   end
 
   specify "timer pause ignores SEND echo lines" do
     parser = LogsParser::Service.new("arkency_test", 6)
-    result = parser.call("[2072093.028] Net SEND (3, 8): size=32: NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
+    result = parser.call("[2086437.535] Net SEND (1, 8): size=32: NetGiftUnit(Player=1, Minor=-1, UnitID=-7)\n")
+    expect(result).to be_nil
+  end
+
+  specify "ignores gift unit commands sent when another player joins" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2071429.326] Net RECV (3) :NetGiftUnit(Player=3, Minor=-1, UnitID=-11)\n")
+    expect(result).to be_nil
+  end
+
+  specify "ignores gift unit commands sent when another player leaves" do
+    parser = LogsParser::Service.new("arkency_test", 6)
+    result = parser.call("[2072093.028] Net RECV (4) :NetGiftUnit(Player=4, Minor=-1, UnitID=-10)\n")
     expect(result).to be_nil
   end
 
