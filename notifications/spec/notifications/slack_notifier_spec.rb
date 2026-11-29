@@ -319,7 +319,7 @@ module Notifications
         .with(
           body: {
             "channel" => "#arkency58",
-            "text" => "The turn timer for game Arkency 135 has been reset by slack_user"
+            "text" => "slack_user reset the turn timer for game Arkency 135"
           },
           headers: {
             "Authorization" => "Bearer xoxb-302139800755-nR1O848GLyVS5ZfNNMpBLm0b",
@@ -346,7 +346,7 @@ module Notifications
     specify("timer pause toggled notification") do
       player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
       game_read_model.update!(registered_slots: { 1 => player_1.id })
-      stub = stub_slack_message("The turn timer for game Arkency 135 has been paused or unpaused by slack_user")
+      stub = stub_slack_message("slack_user pressed the pause button on the turn timer for game Arkency 135")
 
       event_store.publish(Game::TimerPauseToggled.new(data: {slot: 1, game_id: game_id}), stream_name: game_id)
 

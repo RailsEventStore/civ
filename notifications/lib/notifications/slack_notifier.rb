@@ -16,7 +16,7 @@ module Notifications
       when Game::TimerReset
         notify_about_timer(event, "reset")
       when Game::TimerPauseToggled
-        notify_about_timer(event, "paused or unpaused")
+        notify_about_timer(event, "pressed the pause button on")
       when Game::TimerAutoPaused
         notify_game_event(event, timer_auto_paused_message(event))
       when Game::TimerAutoUnpaused

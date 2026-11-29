@@ -22,7 +22,7 @@ module ReadModel
 
     def build_slack_timer_message(action, player = nil)
       player_name = player&.slack_name || "Unknown player"
-      "The turn timer for game #{name} has been #{action} by #{player_name}"
+      "#{player_name} #{action} the turn timer for game #{name}"
     end
 
     def turn
