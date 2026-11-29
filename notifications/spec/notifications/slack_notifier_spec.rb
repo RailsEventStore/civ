@@ -365,6 +365,28 @@ module Notifications
       expect(stub).to have_been_requested
     end
 
+    specify("timer auto paused notification mentions players who are online") do
+      game_read_model
+      player_1 = Player.create!(steam_name: "player_1", slack_name: "slack_user", slack_identifier: "U1")
+      player_2 = Player.create!(steam_name: "player_2", slack_name: "other_user", slack_identifier: "U2")
+      player_3 = Player.create!(steam_name: "player_3", slack_name: "gone_user", slack_identifier: "U3")
+      [player_1, player_2, player_3].each.with_index(1) do |player, slot|
+        event_store.append(Game::PlayerRegistered.new(data: {slot_id: slot, player_id: player.id}), stream_name: "Game$#{game_id}")
+      end
+      event_store.append(Game::PlayerConnected.new(data: {slot: 1, game_id: game_id}), stream_name: "Game$#{game_id}")
+      event_store.append(Game::PlayerConnected.new(data: {slot: 2, game_id: game_id}), stream_name: "Game$#{game_id}")
+      event_store.append(Game::PlayerConnected.new(data: {slot: 3, game_id: game_id}), stream_name: "Game$#{game_id}")
+      event_store.append(Game::PlayerDisconnected.new(data: {slot: 3, game_id: game_id}), stream_name: "Game$#{game_id}")
+      stub = stub_slack_message(
+        "The turn timer for game Arkency 135 has been paused automatically because a player disconnected mid-turn. " \
+        "<@U1> <@U2>, right-click the turn timer to unpause it."
+      )
+
+      event_store.publish(Game::TimerAutoPaused.new(data: {slot: 1, game_id: game_id}), stream_name: "Game$#{game_id}")
+
+      expect(stub).to have_been_requested
+    end
+
     specify("timer auto unpaused notification") do
       game_read_model
       stub = stub_slack_message("The turn timer for game Arkency 135 has been unpaused automatically")

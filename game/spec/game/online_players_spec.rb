@@ -1,0 +1,72 @@
+require_relative "../spec_helper"
+
+module Game
+  RSpec.describe OnlinePlayers do
+    include InMemoryEventStore
+
+    def given(*domain_events)
+      domain_events.each { |domain_event| event_store.append(domain_event, stream_name: game_id) }
+    end
+
+    def game_id
+      "2d3e49d1-ff3f-4326-9e30-73463f349a84"
+    end
+
+    def player_1
+      "4e7b58e1-ccb9-4159-b891-48e954d1faae"
+    end
+
+    def player_2
+      "95692a5a-04c4-4467-b1dc-76b095a76c4b"
+    end
+
+    def player_3
+      "91488a8d-0e55-43e8-a95a-84ea0122cd0f"
+    end
+
+    def register_players
+      given(
+        PlayerRegistered.new(data: {slot_id: 1, player_id: player_1}),
+        PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
+        PlayerRegistered.new(data: {slot_id: 3, player_id: player_3})
+      )
+    end
+
+    specify "nobody is online in a new game" do
+      register_players
+
+      expect(OnlinePlayers.new(event_store).call(game_id).player_ids).to eq([])
+    end
+
+    specify "connected players are online" do
+      register_players
+      given(
+        PlayerConnected.new(data: {slot: 3}),
+        PlayerConnected.new(data: {slot: 1})
+      )
+
+      expect(OnlinePlayers.new(event_store).call(game_id).player_ids).to eq([player_3, player_1])
+    end
+
+    specify "disconnected players are not online" do
+      register_players
+      given(
+        PlayerConnected.new(data: {slot: 1}),
+        PlayerConnected.new(data: {slot: 2}),
+        PlayerDisconnected.new(data: {slot: 1})
+      )
+
+      expect(OnlinePlayers.new(event_store).call(game_id).player_ids).to eq([player_2])
+    end
+
+    specify "reconnecting does not list a player twice" do
+      register_players
+      given(
+        PlayerConnected.new(data: {slot: 2}),
+        PlayerConnected.new(data: {slot: 2})
+      )
+
+      expect(OnlinePlayers.new(event_store).call(game_id).player_ids).to eq([player_2])
+    end
+  end
+end

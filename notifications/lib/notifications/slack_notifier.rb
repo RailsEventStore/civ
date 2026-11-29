@@ -75,8 +75,20 @@ module Notifications
     end
 
     def timer_auto_paused_message(event)
+      mentions = online_player_mentions(event)
+      unpause_hint = mentions.empty? ? "Right-click" : "#{mentions}, right-click"
       "The turn timer for game #{game_name(event)} has been paused automatically because a player disconnected mid-turn. " \
-        "Right-click the turn timer to unpause it."
+        "#{unpause_hint} the turn timer to unpause it."
+    end
+
+    # The -10 slot is the client that stayed online, even if its connection was not logged.
+    def online_player_mentions(event)
+      online_ids = Game::OnlinePlayers.new(event_store).call("Game$#{event.data[:game_id]}").player_ids
+      pausing_id = ReadModel::GameReadModel.find_by(id: event.data[:game_id])&.registered_slots&.dig(event.data[:slot])
+      (online_ids | [pausing_id].compact)
+        .filter_map { |player_id| Player.find_by(id: player_id) }
+        .map { |player| "<@#{player.slack_id}>" }
+        .join(" ")
     end
 
     def game_name(event)
