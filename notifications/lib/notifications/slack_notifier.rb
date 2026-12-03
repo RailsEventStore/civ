@@ -49,11 +49,11 @@ module Notifications
     def maybe_notify_remaining_players(event)
       game = ReadModel::GameReadModel.find_by(id: event.data[:game_id])
       return unless game && game.slack_token
-      current_turn = Game::CurrentTurn.new(event_store).call("Game$#{event.data[:game_id]}")
-      return if current_turn.unfinished_player_ids.size == 0
-      if current_turn.unfinished_player_ids.size <= game.number_of_remaining_players_to_notify
+      unfinished_player_ids = game.unfinished_player_ids
+      return if unfinished_player_ids.empty?
+      if unfinished_player_ids.size <= game.number_of_remaining_players_to_notify
         remaining_players_mentions =
-          Player.where(id: current_turn.unfinished_player_ids).map { |player| "<@#{player.slack_id}>" }.join(" ")
+          Player.where(id: unfinished_player_ids).map { |player| "<@#{player.slack_id}>" }.join(" ")
         CustomSlackClient.post_message(
           channel: game.slack_channel,
           text: "Turn " + remaining_players_mentions,

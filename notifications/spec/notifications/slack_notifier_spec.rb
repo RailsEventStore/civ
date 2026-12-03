@@ -84,14 +84,26 @@ module Notifications
 
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
-        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3, game_id: game_id}),
         Game::NewTurnStarted.new(data: {turn: 1}),
         Game::PlayerEndedTurn.new(data: {slot: 3, game_id: game_id}),
         Game::PlayerEndedTurn.new(data: {slot: 2, game_id: game_id}),
         Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id})
       )
+      expect(stub).to have_been_requested
+    end
+
+    specify("ping the remaining player known to the game read model") do
+      player_1 = Player.create!(steam_name: "some_player", slack_name: "slack_user")
+      game_read_model.update!(registered_slots: {1 => player_1.id, 2 => player_2}, unfinished_player_ids: [player_1.id])
+      stub = stub_request(:post, "https://slack.com/api/chat.postMessage")
+        .with(body: {"channel" => "#arkency58", "text" => "Turn <@slack_user>"})
+        .to_return(status: 200, body: {ok: true}.to_json, headers: {})
+
+      given(Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id}))
+
       expect(stub).to have_been_requested
     end
 
@@ -116,8 +128,8 @@ module Notifications
 
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id}),
         Game::PlayerEndedTurn.new(data: {slot: 2, game_id: game_id}),
         Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id})
       )
@@ -171,9 +183,9 @@ module Notifications
 
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2.id}),
-        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2.id, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3, game_id: game_id}),
         Game::NewTurnStarted.new(data: {turn: 1}),
         Game::PlayerEndedTurn.new(data: {slot: 3, game_id: game_id}),
         Game::PlayerDisconnected.new(data: {slot: 3, game_id: game_id}),
@@ -332,9 +344,9 @@ module Notifications
 
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
-        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1.id, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3, game_id: game_id}),
         Game::NewTurnStarted.new(data: {turn: 1}),
       )
 
@@ -371,7 +383,7 @@ module Notifications
       player_2 = Player.create!(steam_name: "player_2", slack_name: "other_user", slack_identifier: "U2")
       player_3 = Player.create!(steam_name: "player_3", slack_name: "gone_user", slack_identifier: "U3")
       [player_1, player_2, player_3].each.with_index(1) do |player, slot|
-        event_store.append(Game::PlayerRegistered.new(data: {slot_id: slot, player_id: player.id}), stream_name: "Game$#{game_id}")
+        event_store.append(Game::PlayerRegistered.new(data: {slot_id: slot, player_id: player.id, game_id: game_id}), stream_name: "Game$#{game_id}")
       end
       event_store.append(Game::PlayerConnected.new(data: {slot: 1, game_id: game_id}), stream_name: "Game$#{game_id}")
       event_store.append(Game::PlayerConnected.new(data: {slot: 2, game_id: game_id}), stream_name: "Game$#{game_id}")

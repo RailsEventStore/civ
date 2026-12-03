@@ -27,9 +27,9 @@ module Stats
     specify("increment turns taken (including turn 0) for players & turns last for the last one") do
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
-        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 3, player_id: player_3, game_id: game_id}),
         Game::NewTurnStarted.new(data: {turn: 1, game_id: game_id}),
         Game::PlayerEndedTurn.new(data: {slot: 3, game_id: game_id}),
         Game::PlayerEndedTurn.new(data: {slot: 2, game_id: game_id}),
@@ -57,13 +57,38 @@ module Stats
     specify("increment turns last for the last player before the first turn") do
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
-        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1}),
-        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id}),
         Game::PlayerEndedTurn.new(data: {slot: 2, game_id: game_id}),
         Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id})
       )
 
       expect(ReadModel::PlayerStat.find_by(player_id: player_1, game_id: "all").turns_last).to eq(1)
+    end
+
+    specify("take the last player from the game read model") do
+      game_read_model(turn: 5, unfinished_player_ids: [player_1])
+
+      given(Game::PlayerDisconnected.new(data: {slot: 2, game_id: game_id}))
+
+      expect(ReadModel::PlayerStat.where(player_id: player_1, game_id: "all").pluck(:turns_last)).to eq([1])
+    end
+
+    specify("count a new turn for every registered player before the read model sees it") do
+      game_read_model(turn: 4, unfinished_player_ids: [player_1])
+
+      given(Game::NewTurnStarted.new(data: {turn: 5, game_id: game_id}))
+
+      expect(ReadModel::PlayerStat.where(player_id: player_2, game_id: "all").pluck(:turns_taken)).to eq([1])
+    end
+
+    def game_read_model(turn:, unfinished_player_ids:)
+      ReadModel::GameReadModel.create!(
+        id: game_id,
+        current_turn: {number: turn},
+        registered_slots: {1 => player_1, 2 => player_2},
+        unfinished_player_ids: unfinished_player_ids
+      )
     end
   end
 end

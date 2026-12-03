@@ -42,6 +42,16 @@ module ReadModel
       expect(read_model.registered_slots).to eq({})
     end
 
+    specify("registered players have not finished the turn before the first turn") do
+      given(
+        Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 1, player_id: player_1, game_id: game_id}),
+        Game::PlayerRegistered.new(data: {slot_id: 2, player_id: player_2, game_id: game_id})
+      )
+
+      expect(ReadModel::GameReadModel.find(game_id).unfinished_player_ids).to eq([player_1, player_2])
+    end
+
     specify do
       given(
         Game::GameHosted.new(data: {turn_timer: 24.hours.to_i, game_id: game_id}),

@@ -21,7 +21,15 @@ module InMemoryEventStore
           )
           client.subscribe(
             ->(event) { ReadModel::GameReadModelUpdater.new(logger: Rails.logger).call(event) },
-            to: [Game::PlayerRegistered]
+            to: [
+              Game::PlayerRegistered,
+              Game::PlayerUnregistered,
+              Game::NewTurnStarted,
+              Game::PlayerEndedTurn,
+              Game::PlayerEndTurnCancelled,
+              Game::PlayerConnected,
+              Game::TimerReset
+            ]
           )
         end
   end

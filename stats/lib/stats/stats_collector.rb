@@ -6,15 +6,14 @@ module Stats
     end
 
     def call(event)
-      current_turn = Game::CurrentTurn.new(event_store).call("Game$#{event.data[:game_id]}")
-      player_ids = current_turn.unfinished_player_ids
-      game_id = event.data[:game_id]
-      return if player_ids.empty?
+      game = ReadModel::GameReadModel.find_by(id: event.data[:game_id])
+      return unless game
+
       case event
       when Game::NewTurnStarted
-        increment_players_turn_counters(player_ids, game_id, turns_started(current_turn.turn))
+        increment_players_turn_counters(game.registered_slots.values, game.id, turns_started(event.data.fetch(:turn)))
       when Game::PlayerDisconnected
-        maybe_increment_last_player_counter(player_ids, game_id, current_turn.turn)
+        maybe_increment_last_player_counter(game.unfinished_player_ids, game.id, game.turn)
       end
 
     rescue => e
