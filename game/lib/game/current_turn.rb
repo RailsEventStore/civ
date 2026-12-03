@@ -21,7 +21,7 @@ module Game
         .when(PlayerEndTurnCancelled, method(:handle_player_end_turn_cancelled))
         .when(PlayerConnected, method(:handle_player_end_turn_cancelled))
         .when(TimerReset, method(:handle_timer_reset))
-        .run(@event_store, count: 10_000)
+        .run(@event_store, count: 1_000)
       Result.new(state[:turn], state[:unfinished_player_ids], state[:ends_at])
     end
 

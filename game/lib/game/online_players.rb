@@ -16,7 +16,7 @@ module Game
         .when(PlayerRegistered, method(:handle_player_registered))
         .when(PlayerConnected, method(:handle_player_connected))
         .when(PlayerDisconnected, method(:handle_player_disconnected))
-        .run(@event_store, count: 10_000)
+        .run(@event_store, count: 1_000)
       Result.new(state[:player_ids])
     end
 
