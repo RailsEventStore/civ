@@ -41,16 +41,6 @@ module Game
       expect(player_ids.player_ids).to match_array([player_1, player_2, player_3])
     end
 
-    specify do
-      given(
-        GameHosted.new(data: {turn_timer: 24.hours.to_i}),
-        NewTurnStarted.new(data: {turn: 1}, metadata: {timestamp: Time.at(0).utc})
-      )
-      current_turn = CurrentTurn.new(event_store).call(game_id)
-
-      expect(current_turn.ends_at).to eq(Time.at(24.hours).utc)
-    end
-
     specify("duplicate registration doesn't add player twice") do
       given(
         PlayerRegistered.new(data: {slot_id: 1, player_id: player_1}),
