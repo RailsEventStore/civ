@@ -39,6 +39,7 @@ module ReadModel
     rescue => e
       error_message = "Error in ReadModel::GameReadModelUpdater: #{e.inspect}"
       @logger.warn(error_message) if @logger
+      Honeybadger.notify(e)
       raise if Rails.env.test?
     end
   end

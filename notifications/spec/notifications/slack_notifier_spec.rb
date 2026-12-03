@@ -413,5 +413,15 @@ module Notifications
         .with(body: {"channel" => game_slack_channel, "text" => text})
         .to_return(status: 200, body: {ok: true}.to_json, headers: {})
     end
+
+    specify("report a failed notification to Honeybadger") do
+      allow(Honeybadger).to receive(:notify)
+      game_read_model
+      stub_request(:post, "https://slack.com/api/chat.postMessage").to_return(status: 502, body: "Bad Gateway")
+      event = Game::NewTurnStarted.new(data: {turn: 1, game_id: game_id})
+
+      expect { SlackNotifier.new(event_store: event_store).call(event) }.to raise_error(JSON::ParserError)
+      expect(Honeybadger).to have_received(:notify).with(instance_of(JSON::ParserError))
+    end
   end
 end

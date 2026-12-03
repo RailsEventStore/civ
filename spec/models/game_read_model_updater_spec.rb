@@ -220,5 +220,13 @@ module ReadModel
         eq({1 => "4e7b58e1-ccb9-4159-b891-48e954d1faae", 2 => "95692a5a-04c4-4467-b1dc-76b095a76c4b"})
       )
     end
+
+    specify("report a failed update to Honeybadger") do
+      allow(Honeybadger).to receive(:notify)
+      event = Game::PlayerRegistered.new(data: {slot_id: 1, game_id: game_id})
+
+      expect { GameReadModelUpdater.new.call(event) }.to raise_error(KeyError)
+      expect(Honeybadger).to have_received(:notify).with(instance_of(KeyError))
+    end
   end
 end

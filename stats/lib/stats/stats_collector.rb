@@ -19,6 +19,7 @@ module Stats
     rescue => e
       error_message = "Error in Stats::StatsCollector: #{e.inspect}"
       @logger.warn(error_message) if @logger
+      Honeybadger.notify(e)
       raise if Rails.env.test?
     end
 

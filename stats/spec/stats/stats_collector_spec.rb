@@ -90,5 +90,14 @@ module Stats
         unfinished_player_ids: unfinished_player_ids
       )
     end
+
+    specify("report a failed stats update to Honeybadger") do
+      allow(Honeybadger).to receive(:notify)
+      game_read_model(turn: 4, unfinished_player_ids: [player_1])
+      event = Game::NewTurnStarted.new(data: {game_id: game_id})
+
+      expect { StatsCollector.new(event_store: event_store).call(event) }.to raise_error(KeyError)
+      expect(Honeybadger).to have_received(:notify).with(instance_of(KeyError))
+    end
   end
 end

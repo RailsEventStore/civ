@@ -31,6 +31,7 @@ module Notifications
     rescue => e
       error_message = "Error in Notifications::SlackNotifier: #{e.inspect}"
       logger.warn(error_message) if logger
+      Honeybadger.notify(e)
       raise if Rails.env.test?
     end
 
