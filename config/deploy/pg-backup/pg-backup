@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+# Dumps every database of the local Postgres cluster, ships the dumps to the
+# restic repository and reports success to Honeybadger. Runs as postgres.
+
+set -euo pipefail
+
+: "${RESTIC_REPOSITORY:?}" "${RESTIC_PASSWORD_FILE:?}" "${PG_BIN:?}"
+
+dump_dir="${STATE_DIRECTORY:-/var/lib/pg-backup}/dumps"
+rm -rf "$dump_dir"
+mkdir -p -m 700 "$dump_dir"
+
+"$PG_BIN/pg_dumpall" --globals-only --file "$dump_dir/globals.sql"
+
+# shortcut: splits names on whitespace, fine while every database name is one word.
+databases=$("$PG_BIN/psql" -Atc "select datname from pg_database where not datistemplate and datname <> 'postgres'")
+for db in $databases; do
+  "$PG_BIN/pg_dump" --format=custom --file "$dump_dir/$db.dump" "$db"
+done
+
+restic backup --host fuji --tag postgres "$dump_dir"
+restic forget --host fuji --tag postgres --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+
+rm -rf "$dump_dir"
+
+if [ -n "${HONEYBADGER_CHECKIN_URL:-}" ]; then
+  curl --fail --silent --show-error --max-time 30 "$HONEYBADGER_CHECKIN_URL" > /dev/null
+fi

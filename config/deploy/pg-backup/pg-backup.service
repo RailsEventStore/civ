@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up all local Postgres databases to Cloudflare R2
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+EnvironmentFile=/etc/pg-backup/pg-backup.env
+StateDirectory=pg-backup
+StateDirectoryMode=0700
+Environment=RESTIC_CACHE_DIR=/var/lib/pg-backup/restic-cache
+ExecStart=/usr/local/bin/pg-backup
+Nice=10
+IOSchedulingClass=idle
