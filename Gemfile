@@ -7,7 +7,7 @@ end
 
 ruby "3.4.13"
 
-gem "rails", "~> 7.2.0"
+gem "rails", "~> 8.0.0"
 gem "bootsnap"
 gem "dotenv-rails"
 gem "puma"

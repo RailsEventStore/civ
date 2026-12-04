@@ -35,6 +35,7 @@ module PitbossStats
     config.load_defaults 5.1
 
     config.active_support.cache_format_version = 7.0
+    config.active_support.to_time_preserves_timezone = :zone
 
     # Configuration for the application, engines, and railties goes here.
     #
