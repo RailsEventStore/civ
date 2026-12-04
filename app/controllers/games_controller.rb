@@ -2,7 +2,7 @@ require 'custom_slack_client'
 
 class GamesController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:say]
-  http_basic_authenticate_with name: "", password: Rails.application.secrets.say_password, except: :show
+  http_basic_authenticate_with name: "", password: ENV.fetch("SAY_PASSWORD"), except: :show
 
   def show
     game = ReadModel::GameReadModel.find(params[:id])
