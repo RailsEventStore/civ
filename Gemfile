@@ -5,7 +5,7 @@ git_source(:github) do |repo_name|
   "https://github.com/#{repo_name}.git"
 end
 
-ruby "3.1.6"
+ruby "3.4.13"
 
 gem "rails", "~> 7.2.0"
 gem "bootsnap"
@@ -16,6 +16,7 @@ gem "will_paginate", "~> 3.1"
 gem "honeybadger"
 gem "sprockets-rails"
 gem "lograge"
+gem "csv"
 
 gem "slack-ruby-client", "~> 1.0"
 gem 'faraday-net_http_persistent'
