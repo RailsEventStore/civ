@@ -2,10 +2,10 @@ module ReadModel
   class GameReadModel < ApplicationRecord
     self.table_name = "read_model_games"
 
-    serialize :current_turn
-    serialize :unfinished_player_ids
-    serialize :registered_slots
-    serialize :player_ids
+    serialize :current_turn, coder: YamlInJsonb
+    serialize :unfinished_player_ids, coder: YamlInJsonb
+    serialize :registered_slots, coder: YamlInJsonb
+    serialize :player_ids, coder: YamlInJsonb
 
     def self.handle_game_hosted(event)
       create!(
