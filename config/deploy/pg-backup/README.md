@@ -15,6 +15,10 @@ deletes files.
 
 ## Install on fuji
 
+Run everything below as `civ`, which has sudo, from
+`/home/deploy/civ/config/deploy/pg-backup` after `bin/deploy`. The `deploy`
+user has no sudo.
+
 Ubuntu 22.04 ships restic 0.12, so take the current `linux_amd64` binary from
 https://github.com/restic/restic/releases instead:
 
